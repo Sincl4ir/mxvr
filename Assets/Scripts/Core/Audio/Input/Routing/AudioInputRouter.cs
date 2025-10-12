@@ -1,3 +1,5 @@
+using Pampero.Editor;
+using Pampero.SpectralAudio.Capture;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -5,30 +7,24 @@ using UnityEngine;
 
 namespace Pampero.SpectralAudio.InputRouting
 {
+    public enum AudioInputProviderKind
+    {
+        LiveStream,
+        Clip
+    }
+
     /// <summary>
     /// Router that itself is an audio input provider.
     /// AudioEngine sees only this component; it delegates to the active provider.
     /// </summary>
     public sealed class AudioInputRouter : AudioInputBehaviour
     {
-        [Serializable]
-        private sealed class ProviderBinding
-        {
-            [SerializeField] private string _key;
-            [SerializeField] private AudioInputBehaviour _component; // must inherit AudioInputBehaviour
+        [Header("Provider Selection")]
+        [SerializeField] private AudioInputProviderKind _providerKind = AudioInputProviderKind.LiveStream;
 
-            public string Key => _key;
-            public AudioInputBehaviour Component => _component;
-        }
+        [SerializeField] private CaptureController _capture;
 
-        [Header("Providers")]
-        [SerializeField] private List<ProviderBinding> _providers = new List<ProviderBinding>();
-
-        [Header("Default")]
-        [SerializeField] private string _defaultKey = string.Empty;
-
-        private readonly Dictionary<string, AudioInputBehaviour> _map = new Dictionary<string, AudioInputBehaviour>(StringComparer.Ordinal);
-        private AudioInputBehaviour _active; // atomic swap
+        private IAudioInput _active;
 
         public override bool IsActive
         {
@@ -42,47 +38,14 @@ namespace Pampero.SpectralAudio.InputRouting
 
         private void Awake()
         {
-            _map.Clear();
-            for (int i = 0; i < _providers.Count; i++)
-            {
-                var b = _providers[i];
-                if (b == null) { continue; }
-                if (string.IsNullOrWhiteSpace(b.Key)) { continue; }
-                if (b.Component == null) { continue; }
-
-                if (_map.ContainsKey(b.Key))
-                {
-                    Debug.LogWarning($"[AudioInputRouter] Duplicate key '{b.Key}' ignored.");
-                    continue;
-                }
-
-                _map.Add(b.Key, b.Component);
-            }
-
-            if (!string.IsNullOrEmpty(_defaultKey)) { SetActiveByKey(_defaultKey); }
+            BuildActiveProvider();
         }
 
-        public bool SetActiveByKey(string key)
+        private void OnValidate()
         {
-            if (string.IsNullOrEmpty(key)) { return SetActive(null); }
-            if (!_map.TryGetValue(key, out var provider)) { Debug.LogWarning($"[AudioInputRouter] Key '{key}' not found."); return false; }
-            return SetActive(provider);
-        }
-
-        public bool SetActive(AudioInputBehaviour provider)
-        {
-            Volatile.Write(ref _active, provider);
-            return true;
-        }
-
-        public string GetActiveKey()
-        {
-            var p = Volatile.Read(ref _active);
-            foreach (var kv in _map)
-            {
-                if (ReferenceEquals(kv.Value, p)) { return kv.Key; }
-            }
-            return string.Empty;
+            // En editor, que no rompa por nulls, pero no reconstruimos en cada cambio para evitar allocs.
+            // Podés tocar este botón a mano para aplicar cambios en Play:
+            // "Apply Provider (Rebuild)" de abajo.
         }
 
         public override void Read(float[] dst, int frames, int channels)
@@ -90,11 +53,24 @@ namespace Pampero.SpectralAudio.InputRouting
             var p = Volatile.Read(ref _active);
             if (p == null || !p.IsActive)
             {
-                Array.Clear(dst, 0, dst.Length);
+                System.Array.Clear(dst, 0, dst.Length);
                 return;
             }
 
             p.Read(dst, frames, channels);
+        }
+
+        private void BuildActiveProvider()
+        {
+            var created = AudioInputFactory.Create(_providerKind, _capture);
+            Volatile.Write(ref _active, created);
+        }
+
+        [MethodButton("Apply Provider (Rebuild)", showInEditMode: true, showInPlayMode: true)]
+        private void ApplyProviderNow()
+        {
+            BuildActiveProvider();
+            Debug.Log($"[AudioInputRouter] Provider built: {_providerKind}");
         }
     }
 }

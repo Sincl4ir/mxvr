@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ba0ed9132c20a94eb9b80b3d718aaef, type: 3}
   m_Name: InputRoutingConfig
   m_EditorClassIdentifier: 
-  _defaultKey: clip
+  _defaultKey: live
   _liveKey: live
   _sliceQueueKey: slice
   _liveOverridesDefault: 1

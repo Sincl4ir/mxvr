@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1747a042977e6b44f8a47fd5040a8b0b, type: 3}
   m_Name: PitchDelayParams
   m_EditorClassIdentifier: 
-  _internalWet: 0.838
-  _preGainDb: 2
-  _outputGainDb: 0
+  _internalWet: 0.8
+  _preGainDb: 4
+  _outputGainDb: 2
   _maxDelaySeconds: 3
   _voiceA:
     _enabled: 1
