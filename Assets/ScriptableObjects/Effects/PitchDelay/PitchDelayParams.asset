@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1747a042977e6b44f8a47fd5040a8b0b, type: 3}
+  m_Name: PitchDelayParams
+  m_EditorClassIdentifier: 
+  _internalWet: 0.8
+  _preGainDb: 2
+  _outputGainDb: 0
+  _maxDelaySeconds: 3
+  _voiceA:
+    _enabled: 1
+    _semitones: -12
+    _delayMs: 250
+    _feedback: 0.4
+    _level: 0.7
+    _pan: 0.3
+  _voiceB:
+    _enabled: 1
+    _semitones: 5
+    _delayMs: 350
+    _feedback: 0.4
+    _level: 0.4
+    _pan: -0.25
+  _voiceC:
+    _enabled: 1
+    _semitones: 24
+    _delayMs: 500
+    _feedback: 0.3
+    _level: 0.3
+    _pan: -0.7
