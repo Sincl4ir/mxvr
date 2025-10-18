@@ -13,7 +13,4 @@ MonoBehaviour:
   m_Name: Chain_Basic
   m_EditorClassIdentifier: 
   _definitions:
-  - {fileID: 11400000, guid: 9b8a8e0bc0d7a2e418ed1da225bcbe14, type: 2}
-  - {fileID: 11400000, guid: 0ce366a9a6fb3424c9bd59ae437b8560, type: 2}
   - {fileID: 11400000, guid: ae8467fa15ba6004d8d43463d769e8a5, type: 2}
-  - {fileID: 11400000, guid: fb09b99e40c71bb4f955eb57ef1b0dd3, type: 2}

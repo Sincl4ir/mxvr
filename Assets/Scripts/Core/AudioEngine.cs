@@ -1,4 +1,5 @@
 ﻿using Pampero.Editor;
+using Pampero.SpectralAudio.InputRouting;
 using System;
 using UnityEngine;
 
@@ -16,7 +17,7 @@ namespace Pampero.SpectralAudio
         [SerializeField] private SessionProfileSO _sessionProfile;
 
         [Header("Input")]
-        [SerializeField] private ClipInputProvider _clipInputProvider; // Example provider
+        [SerializeField] private AudioInputBehaviour _inputProvider;
 
         [Header("Mix")]
         [SerializeField, Range(0f, 1f)]
@@ -44,10 +45,19 @@ namespace Pampero.SpectralAudio
                 return;
             }
 
+            Initialize();
+        }
+
+        private void Initialize()
+        {
             _runtime = new EffectChainRuntime();
             _sampleRate = AudioSettings.outputSampleRate;
             _channels = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2;
-            BuildChain();
+
+            if (_effectChain != null)
+            {
+                _runtime.Build(_effectChain, _sessionProfile, _sampleRate, _channels);
+            }
         }
 
         private void OnAudioFilterRead(float[] data, int channels)
@@ -55,9 +65,9 @@ namespace Pampero.SpectralAudio
             int frames = data.Length / channels;
             EnsureBuffers(data.Length);
 
-            if (_clipInputProvider != null && _clipInputProvider.IsActive)
+            if (_inputProvider != null && _inputProvider.IsActive)
             {
-                _clipInputProvider.Read(_inputBuffer, frames, channels);
+                _inputProvider.Read(_inputBuffer, frames, channels);
             }
             else
             {
@@ -88,56 +98,6 @@ namespace Pampero.SpectralAudio
             _runtime.Build(_effectChain, _sessionProfile, _sampleRate, _channels);
         }
 
-        #region Buttons
-
-        [MethodButton("Play Clip", showInEditMode: false, showInPlayMode: true)]
-        private void PlayClip()
-        {
-            ApplyParamsFromAssets();
-
-            if (_clipInputProvider != null)
-            {
-                _clipInputProvider.Play();
-
-                if (!_audioSource.isPlaying)
-                {
-                    _audioSource.Play();
-                }
-            }
-        }
-
-        [MethodButton("Stop", showInEditMode: false, showInPlayMode: true)]
-        private void Stop()
-        {
-            // Detener input
-            if (_clipInputProvider != null)
-            {
-                _clipInputProvider.Stop();
-            }
-
-            // Detener salida (evita que Unity siga pidiendo bloques)
-            if (_audioSource != null && _audioSource.isPlaying)
-            {
-                _audioSource.Stop();
-            }
-
-            // Vaciar colas en todos los efectos (corta tails)
-            if (_runtime != null)
-            {
-                _runtime.ResetState();
-            }
-
-            // Por prolijidad, blanquear buffers del próximo callback
-            if (_inputBuffer != null)
-            {
-                System.Array.Clear(_inputBuffer, 0, _inputBuffer.Length);
-            }
-            if (_fxBuffer != null)
-            {
-                System.Array.Clear(_fxBuffer, 0, _fxBuffer.Length);
-            }
-        }
-
         private void ApplyParamsFromAssets()
         {
             if (_effectChain == null || _runtime == null)
@@ -147,6 +107,50 @@ namespace Pampero.SpectralAudio
 
             _runtime.ReApplyParamsFromAssets();
         }
+
+        #region Buttons
+
+        //[MethodButton("Play Clip", showInEditMode: false, showInPlayMode: true)]
+        //private void PlayClip()
+        //{
+        //    ApplyParamsFromAssets();
+
+        //    if (_clipInputProvider != null)
+        //    {
+        //        _clipInputProvider.Play();
+
+        //        if (!_audioSource.isPlaying)
+        //        {
+        //            _audioSource.Play();
+        //        }
+        //    }
+        //}
+
+        //[MethodButton("Stop", showInEditMode: false, showInPlayMode: true)]
+        //private void Stop()
+        //{
+        //    // Detener salida (evita que Unity siga pidiendo bloques)
+        //    if (_audioSource != null && _audioSource.isPlaying)
+        //    {
+        //        _audioSource.Stop();
+        //    }
+
+        //    // Vaciar colas en todos los efectos (corta tails)
+        //    if (_runtime != null)
+        //    {
+        //        _runtime.ResetState();
+        //    }
+
+        //    // Por prolijidad, blanquear buffers del próximo callback
+        //    if (_inputBuffer != null)
+        //    {
+        //        System.Array.Clear(_inputBuffer, 0, _inputBuffer.Length);
+        //    }
+        //    if (_fxBuffer != null)
+        //    {
+        //        System.Array.Clear(_fxBuffer, 0, _fxBuffer.Length);
+        //    }
+        //}
 
         [MethodButton("Rebuild Chain", showInEditMode: false, showInPlayMode: true)]
         private void RebuildChain()

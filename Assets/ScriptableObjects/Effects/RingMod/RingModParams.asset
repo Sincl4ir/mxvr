@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 148928ff6c64d1c469364248cc7315ab, type: 3}
   m_Name: RingModParams
   m_EditorClassIdentifier: 
-  _internalWet: 0.5
+  _internalWet: 0.771
   _carrierFreqHz: 400
   _carrierWave: 0
   _lfoRateHz: 0.05

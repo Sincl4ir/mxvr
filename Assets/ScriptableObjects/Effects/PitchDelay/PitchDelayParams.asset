@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: PitchDelayParams
   m_EditorClassIdentifier: 
   _internalWet: 0.8
-  _preGainDb: 2
-  _outputGainDb: 0
+  _preGainDb: 4
+  _outputGainDb: 2
   _maxDelaySeconds: 3
   _voiceA:
     _enabled: 1

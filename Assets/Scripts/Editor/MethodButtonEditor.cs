@@ -22,14 +22,6 @@ namespace Pampero.Editor
             {
                 Debug.LogWarning($"[MethodButtonEditor] Ignoring Unity NRE while drawing default inspector: {ex.Message}");
             }
-            try
-            {
-                DrawDefaultInspector();
-            }
-            catch (NullReferenceException ex)
-            {
-                Debug.LogWarning($"[MethodButtonEditor] Ignoring Unity NRE while drawing default inspector: {ex.Message}");
-            }
 
             // Opcional: separador visual
             var rect = EditorGUILayout.GetControlRect(false, 1);

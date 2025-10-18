@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 495655ea7eecd6c469da6b303550a4f1, type: 3}
+  m_Name: CaptureConfig
+  m_EditorClassIdentifier: 
+  _deviceName: 
+  _desiredSampleRate: 48000
+  _channels: 1
+  _blockSize: 512
+  _ringBufferSeconds: 4
+  _analyzerConfig: {fileID: 11400000, guid: 0993a671758b1f94280ff3dbb9b444da, type: 2}
+  _policies:
+  - {fileID: 11400000, guid: 32813ff19fd4bf44abd296e29edf64c5, type: 2}
+  _initialPolicyIndex: 0
